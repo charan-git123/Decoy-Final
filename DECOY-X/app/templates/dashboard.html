@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DECOY-X — Active Deception Console</title>
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header>
+    <h1>DECOY-X <span>active deception console</span></h1>
+    <nav aria-label="Primary navigation">
+      <div id="nav" class="tablist" role="tablist" aria-label="Console sections">
+        <button id="tab-monitor" type="button" role="tab" data-t="monitor" aria-selected="true" aria-controls="t-monitor" tabindex="0">Monitor</button>
+        <button id="tab-tokens" type="button" role="tab" data-t="tokens" aria-selected="false" aria-controls="t-tokens" tabindex="-1">Canary tokens</button>
+        <button id="tab-identity" type="button" role="tab" data-t="identity" aria-selected="false" aria-controls="t-identity" tabindex="-1">Identity deception</button>
+        <button id="tab-fleet" type="button" role="tab" data-t="fleet" aria-selected="false" aria-controls="t-fleet" tabindex="-1">Fleet and integrations</button>
+      </div>
+    </nav>
+
+    <div class="header-controls">
+      <span id="who" aria-label="Signed-in user"></span>
+      <label for="scn" class="sr-only">Demo scenario</label>
+      <select id="scn" class="admin-only">
+        <option value="bot">Demo: automated bot</option>
+        <option value="operator">Demo: human operator</option>
+      </select>
+      <button id="sim" type="button" class="admin-only">Run safe demo</button>
+      <span class="live-indicator" role="status" aria-live="polite">
+        <span class="dot" id="dot" aria-hidden="true"></span>
+        <span id="live">connecting</span>
+      </span>
+      <button type="button" class="ghost" id="out">Sign out</button>
+    </div>
+  </header>
+
+  <div id="statusToast" class="status-banner" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <main id="main-content" tabindex="-1">
+    <section id="t-monitor" class="tab-panel monitor-grid" role="tabpanel" aria-labelledby="tab-monitor">
+      <div class="kpis" id="kpis" aria-label="Key security metrics"></div>
+
+      <div class="panel full-span">
+        <h2>
+          Attack wavelength
+          <span class="mut heading-note">live score amplitude, most recent events</span>
+        </h2>
+        <div class="wave-wrap">
+          <span class="tag" id="waveTag" aria-live="polite">idle</span>
+          <canvas
+            id="waveCanvas"
+            role="img"
+            aria-label="Attack wavelength chart: awaiting signal"
+          ></canvas>
+        </div>
+      </div>
+
+      <div>
+        <section class="panel" aria-labelledby="feed-heading">
+          <h2 id="feed-heading">Live event feed</h2>
+          <div class="table-scroll">
+            <table>
+              <caption class="sr-only">Recent deception events. Activate a row to view incident details.</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Time</th>
+                  <th scope="col">Source</th>
+                  <th scope="col">Asset</th>
+                  <th scope="col">Type</th>
+                  <th scope="col">Score</th>
+                  <th scope="col">Severity</th>
+                </tr>
+              </thead>
+              <tbody id="feed"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="feedEmpty">No events yet. Run the safe demo or visit the decoy on port 8080.</div>
+        </section>
+
+        <section class="panel" id="detail" aria-labelledby="detail-heading" aria-live="polite">
+          <h2 id="detail-heading">Incident detail</h2>
+          <div class="empty">Select an event to see the attacker profile, intel, score breakdown and session replay.</div>
+        </section>
+      </div>
+
+      <aside aria-label="Recommendations and charts">
+        <section class="panel" aria-labelledby="recs-heading">
+          <h2 id="recs-heading">Block recommendations (administrator review)</h2>
+          <div id="recs"></div>
+        </section>
+        <section class="panel" aria-labelledby="sev-heading">
+          <h2 id="sev-heading">Severity mix</h2>
+          <div class="chart-box sm">
+            <canvas id="sevChart" role="img" aria-label="Severity mix doughnut chart: no data yet"></canvas>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="tl-heading">
+          <h2 id="tl-heading">Events per minute</h2>
+          <div class="chart-box sm">
+            <canvas id="tlChart" role="img" aria-label="Events per minute line chart: no data yet"></canvas>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="prof-heading">
+          <h2 id="prof-heading">Attacker profile mix</h2>
+          <div class="chart-box sm">
+            <canvas id="profChart" role="img" aria-label="Attacker profile distribution bar chart: no data yet"></canvas>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="top-heading">
+          <h2 id="top-heading">Top sources</h2>
+          <div class="chart-box sm">
+            <canvas id="topChart" role="img" aria-label="Top attacker sources bar chart: no data yet"></canvas>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section id="t-tokens" class="tab-panel single" role="tabpanel" aria-labelledby="tab-tokens" hidden>
+      <div class="panel">
+        <h2>Generate a canary token</h2>
+        <form id="tokenForm" class="acts">
+          <div class="field">
+            <label for="tk">Token type</label>
+            <select id="tk" name="kind">
+              <option value="web">Web beacon URL</option>
+              <option value="apikey">Fake API key</option>
+              <option value="docx">Word document</option>
+              <option value="pdf">PDF</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="tl2">Token label</label>
+            <input id="tl2" name="label" placeholder="e.g. Q4 finance review" size="30" maxlength="80" required>
+          </div>
+          <button type="submit" class="admin-only" id="tmake">Create token</button>
+        </form>
+        <p class="mut">Word and PDF tokens phone home when opened, but Protected View or a reader prompt may block that. Web and API-key tokens are the most reliable. Set PUBLIC_BASE_URL to an address reachable from outside your network.</p>
+      </div>
+
+      <div class="panel">
+        <h2>Your tokens</h2>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Deployed canary tokens and trigger counts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Label</th>
+                <th scope="col">Kind</th>
+                <th scope="col">Hits</th>
+                <th scope="col">Last hit</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tokrows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="t-identity" class="tab-panel single" role="tabpanel" aria-labelledby="tab-identity" hidden>
+      <div class="panel">
+        <h2>Honey users</h2>
+        <p class="mut">Any login attempt using one of these names (on the decoy, or reported from Active Directory) raises a critical alert.</p>
+        <form id="honeyForm" class="acts">
+          <div class="field">
+            <label for="hu">Honey username</label>
+            <input id="hu" name="username" placeholder="e.g. svc-backup-admin" maxlength="40" required>
+          </div>
+          <div class="field">
+            <label for="hn">Note (optional)</label>
+            <input id="hn" name="note" placeholder="Where this decoy account is planted" maxlength="120">
+          </div>
+          <button type="submit" class="admin-only" id="hadd">Add honey user</button>
+        </form>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Configured honey-user accounts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Username</th>
+                <th scope="col">Note</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="hrows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Connect real Active Directory</h2>
+        <pre>1. Create a disabled-looking but enabled account, e.g. svc-backup-admin, with a long random password and no real privileges.
+2. Audit logon failures and Kerberos events on your domain controllers (4625, 4624, 4768, 4769, 4776).
+3. Forward events for that account to:  POST /api/ingest/ad   header X-Ingest-Key
+   body {"event_id":4625,"target_user":"CORP\\svc-backup-admin","source_ip":"10.0.0.5","host":"DC01"}</pre>
+      </div>
+    </section>
+
+    <section id="t-fleet" class="tab-panel single" role="tabpanel" aria-labelledby="tab-fleet" hidden>
+      <div class="panel">
+        <h2>Decoy fleet</h2>
+        <div class="acts">
+          <button type="button" class="admin-only" id="rebuild">Burn and rebuild decoy now</button>
+          <span class="mut" id="backend"></span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Decoy container instances and rebuild audit history</caption>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Status</th>
+                <th scope="col">Seed</th>
+                <th scope="col">IP</th>
+                <th scope="col">Created</th>
+                <th scope="col">Why replaced</th>
+              </tr>
+            </thead>
+            <tbody id="drows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Integrations</h2>
+        <div id="integ"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="modalDialog" class="modal" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h2 id="modalTitle">Confirm action</h2>
+    <p id="modalBody"></p>
+    <label for="modalValueInput" class="sr-only">Token value</label>
+    <input id="modalValueInput" class="modal-value is-hidden" type="text" readonly>
+    <div class="acts" id="modalActions"></div>
+  </dialog>
+
+  <script src="/static/vendor/socket.io.min.js" defer></script>
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script src="/static/js/ui.js" defer></script>
+  <script src="/static/js/charts.js" defer></script>
+  <script src="/static/js/dashboard.js" defer></script>
+</body>
+</html>

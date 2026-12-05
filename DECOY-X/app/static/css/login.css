@@ -1,0 +1,128 @@
+/* DECOY-X Sign-In Stylesheet (WCAG 2.1 AA compliant in dark, light, and forced-colors modes) */
+:root {
+  --bg: #0d1520;
+  --panel: #142030;
+  --line: #2a3f59;
+  --text: #e6eef7;
+  --muted: #9db0c5;
+  --accent: #ff9f43;
+  --accent-text: #1a1000;
+  --focus: #5db8e8;
+  --error: #ff6b81;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #eef2f6;
+    --panel: #ffffff;
+    --line: #c6d2df;
+    --text: #14202d;
+    --muted: #495c70;
+    --accent: #e57a17;
+    --accent-text: #120b00;
+    --focus: #0b63a3;
+    --error: #b91c3b;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+main {
+  width: 100%;
+  max-width: 360px;
+}
+
+form {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 28px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+button {
+  margin-top: 20px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.error-msg {
+  color: var(--error);
+  margin-top: 14px;
+  min-height: 22px;
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  form,
+  input,
+  button {
+    border: 1px solid ButtonText;
+  }
+}

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign in — DECOY-X Security Console</title>
+  <link rel="stylesheet" href="/static/css/login.css">
+</head>
+<body>
+  <main>
+    <form id="loginForm" method="post" action="/api/login" novalidate>
+      <h1>DECOY-X</h1>
+      <p class="subtitle">Sign in to the active deception console</p>
+
+      <label for="usernameInput">Username</label>
+      <input
+        id="usernameInput"
+        name="username"
+        type="text"
+        autocomplete="username"
+        required
+        aria-describedby="loginError"
+      >
+
+      <label for="passwordInput">Password</label>
+      <input
+        id="passwordInput"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        aria-describedby="loginError"
+      >
+
+      <button id="submitBtn" type="submit">Sign in</button>
+      <div id="loginError" class="error-msg" role="alert" aria-live="assertive"></div>
+    </form>
+  </main>
+  <script src="/static/js/login.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+services:
+  monitor:                       # dashboard + database; never exposed to attackers
+    build: .
+    env_file: .env
+    environment: { LIFECYCLE_BACKEND: noop }   # no docker socket in containers; see README for the docker backend
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["monitor_data:/srv/data"]
+    networks: [deception_net, mgmt]
+  decoy:                         # attacker-facing; no host mounts, no privileges
+    build: ./decoys
+    image: decoyx-decoy
+    container_name: decoyx-decoy
+    env_file: .env
+    environment: { MONITOR_URL: "http://monitor:5000/api/ingest" }
+    ports: ["8080:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 64
+    mem_limit: 128m
+    cpus: 0.5
+    networks: [exposed, deception_net]
+networks:
+  deception_net: { name: decoyx_deception_net, internal: true }   # decoy <-> monitor only
+  exposed: { name: decoyx_exposed }                              # needed only to publish port 8080
+  mgmt: {}
+volumes:
+  monitor_data:
